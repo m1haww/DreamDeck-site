@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DreamDeck — Remember the shapes of your nights</title>
+<meta name="description" content="A dream journal for quiet mornings. Quick capture, a swipeable deck of past dreams, a symbol dictionary, and insights on recurring themes. Offline, no accounts, no ads.">
+<style>
+  :root{
+    --violet:#3B2E5A;
+    --violet-2:#4A3B70;
+    --midnight:#1A1435;
+    --midnight-2:#241C42;
+    --moon:#EBD07A;
+    --moon-soft:#F4E2A3;
+    --silver:#D6D8E4;
+    --silver-dim:#A6A8B8;
+    --lavender:#B7A8D9;
+    --peri:#7C6FAA;
+    --peri-dim:#5A4F82;
+    --card:#2A2050;
+    --card-2:#2F2558;
+    --line:rgba(183,168,217,.16);
+    --line-2:rgba(235,208,122,.28);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    background:var(--violet);
+    color:var(--silver);
+    font-family:"Avenir Next","Segoe UI",-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--lavender);text-decoration:none;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px;}
+
+  /* subtle starfield background */
+  .stars{
+    background-image:
+      radial-gradient(1.2px 1.2px at 24px 40px, rgba(235,208,122,.55), transparent 60%),
+      radial-gradient(1px 1px at 88px 120px, rgba(214,216,228,.4), transparent 60%),
+      radial-gradient(1.4px 1.4px at 160px 60px, rgba(183,168,217,.45), transparent 60%),
+      radial-gradient(1px 1px at 220px 180px, rgba(235,208,122,.35), transparent 60%),
+      radial-gradient(1.2px 1.2px at 300px 40px, rgba(214,216,228,.45), transparent 60%),
+      radial-gradient(1px 1px at 60px 220px, rgba(183,168,217,.4), transparent 60%);
+    background-size:340px 260px;
+    background-repeat:repeat;
+  }
+
+  /* ============ NAV ============ */
+  nav{
+    position:sticky;top:0;z-index:60;
+    background:linear-gradient(180deg,rgba(26,20,53,.88),rgba(26,20,53,.62));
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    border-bottom:1px solid rgba(235,208,122,.12);
+  }
+  .navbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 22px;max-width:1180px;margin:0 auto;
+  }
+  .brand{
+    display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;
+    color:var(--moon-soft);letter-spacing:.4px;
+    font-family:"Cochin","Didot",Georgia,serif;
+  }
+  .brand-logo{
+    width:40px;height:40px;border-radius:12px;object-fit:cover;
+    box-shadow:0 6px 18px rgba(235,208,122,.28),0 0 0 1px rgba(235,208,122,.22);
+  }
+  .navlinks a{
+    margin-left:28px;color:var(--silver-dim);font-size:13px;font-weight:600;letter-spacing:1.2px;
+    text-transform:uppercase;transition:color .15s;
+  }
+  .navlinks a:hover{color:var(--moon);}
+  @media(max-width:720px){.navlinks a{margin-left:16px;font-size:12px;letter-spacing:.8px;}}
+  @media(max-width:480px){.navlinks{display:none;}}
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 82% 18%, rgba(235,208,122,.14), transparent 55%),
+      radial-gradient(ellipse at 8% 92%, rgba(183,168,217,.14), transparent 55%),
+      linear-gradient(180deg,var(--midnight) 0%,var(--violet) 100%);
+    padding:78px 0 110px;
+  }
+  /* big moon top-right */
+  .hero::before{
+    content:"";position:absolute;top:-50px;right:-70px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,var(--moon-soft) 0%,var(--moon) 45%,rgba(235,208,122,.12) 75%,transparent 100%);
+    filter:blur(2px);opacity:.55;
+  }
+  /* faint cloud strip */
+  .hero::after{
+    content:"";position:absolute;top:120px;right:-40px;width:340px;height:60px;
+    background:radial-gradient(ellipse at 50% 50%,rgba(214,216,228,.14),transparent 70%);
+    filter:blur(6px);
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.05fr 1fr;gap:60px;align-items:center;position:relative;z-index:2;
+  }
+  @media(max-width:920px){.hero-grid{grid-template-columns:1fr;gap:56px;}}
+
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:11px;letter-spacing:3.4px;color:var(--moon);text-transform:uppercase;
+    background:rgba(235,208,122,.08);padding:8px 15px;border-radius:999px;font-weight:700;
+    margin-bottom:22px;border:1px solid rgba(235,208,122,.22);
+  }
+  .eyebrow::before{
+    content:"";width:9px;height:9px;border-radius:50%;
+    background:var(--moon);box-shadow:0 0 12px rgba(235,208,122,.7);
+  }
+  h1{
+    font-size:clamp(38px,6.4vw,64px);line-height:1.02;letter-spacing:-1px;color:var(--silver);
+    margin-bottom:24px;font-weight:500;
+    font-family:"Cochin","Didot","Playfair Display",Georgia,serif;
+  }
+  h1 strong{color:var(--moon);font-weight:600;font-style:italic;}
+  .lead{
+    max-width:520px;color:var(--lavender);font-size:17px;margin-bottom:32px;line-height:1.65;
+  }
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:38px;}
+  .cta{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:15px 26px;border-radius:14px;font-weight:700;font-size:14px;letter-spacing:.6px;
+    color:var(--midnight);background:var(--moon);
+    box-shadow:0 10px 26px rgba(235,208,122,.28),inset 0 -2px 0 rgba(0,0,0,.08);
+    transition:transform .14s,box-shadow .14s;
+  }
+  .cta:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(235,208,122,.4);}
+  .cta.ghost{
+    background:transparent;color:var(--lavender);
+    border:1.5px solid rgba(183,168,217,.35);
+    box-shadow:none;
+  }
+  .cta.ghost:hover{background:rgba(183,168,217,.08);color:var(--moon-soft);border-color:rgba(235,208,122,.4);}
+  .cta .arrow{
+    width:20px;height:20px;border-radius:50%;background:rgba(26,20,53,.15);
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;
+  }
+
+  .stat-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .stat{
+    background:rgba(26,20,53,.55);border-radius:14px;padding:13px 18px;min-width:130px;
+    border:1px solid var(--line);
+    backdrop-filter:blur(6px);
+  }
+  .stat .k{font-size:10px;letter-spacing:2.4px;color:var(--peri);text-transform:uppercase;font-weight:700;}
+  .stat .v{font-size:22px;font-weight:600;color:var(--moon-soft);margin-top:3px;font-family:"Cochin",Georgia,serif;}
+
+  /* ============ HERO DECK ILLUSTRATION ============ */
+  .stage{
+    position:relative;min-height:540px;display:flex;justify-content:center;align-items:center;
+  }
+  .glow{
+    position:absolute;width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle,rgba(235,208,122,.22),transparent 65%);
+    filter:blur(30px);z-index:0;
+  }
+  /* three-card dream deck */
+  .deck{position:relative;width:min(320px,88%);z-index:2;}
+  .dcard{
+    position:relative;
+    background:linear-gradient(160deg,var(--card) 0%,var(--midnight-2) 100%);
+    border-radius:22px;padding:22px 22px 22px;
+    border:1px solid var(--line-2);
+    box-shadow:0 24px 50px rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.35);
+  }
+  .dcard.top{transform:rotate(-3deg);}
+  .dcard.mid{
+    position:absolute;left:22px;right:-22px;top:24px;
+    transform:rotate(4deg);z-index:-1;
+    opacity:.85;
+  }
+  .dcard.back{
+    position:absolute;left:38px;right:-38px;top:48px;
+    transform:rotate(9deg);z-index:-2;
+    opacity:.55;
+  }
+  .dc-head{
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;
+  }
+  .dc-date{
+    font-size:10.5px;letter-spacing:2.2px;color:var(--peri);text-transform:uppercase;font-weight:700;
+  }
+  /* moon-phase icon (half disc) */
+  .moon-ic{
+    position:relative;width:18px;height:18px;border-radius:50%;
+    background:var(--midnight);
+    box-shadow:inset -5px 0 0 var(--moon);
+    border:1px solid rgba(235,208,122,.5);
+  }
+  .moon-ic.full{background:var(--moon);box-shadow:0 0 8px rgba(235,208,122,.6);border-color:var(--moon-soft);}
+  .moon-ic.new{background:var(--midnight);box-shadow:none;}
+  .moon-ic.crescent{background:var(--midnight);box-shadow:inset -8px 0 0 var(--moon);}
+
+  .dc-title{
+    font-size:22px;color:var(--moon-soft);margin-bottom:6px;font-weight:500;
+    font-family:"Cochin","Didot",Georgia,serif;letter-spacing:.2px;
+  }
+  .dc-snippet{
+    font-size:13.5px;color:var(--lavender);line-height:1.55;margin-bottom:16px;font-style:italic;
+  }
+  /* dreamy illustration inside card */
+  .dc-illus{
+    height:96px;border-radius:14px;position:relative;overflow:hidden;margin-bottom:16px;
+    background:
+      radial-gradient(ellipse at 22% 30%,rgba(235,208,122,.35),transparent 55%),
+      radial-gradient(ellipse at 78% 70%,rgba(183,168,217,.35),transparent 55%),
+      linear-gradient(160deg,#241a48 0%,#3b2e5a 100%);
+  }
+  .dc-illus::before{
+    content:"";position:absolute;top:14px;right:22px;width:30px;height:30px;border-radius:50%;
+    background:var(--moon);box-shadow:0 0 22px rgba(235,208,122,.65),inset -6px 0 0 rgba(0,0,0,.18);
+  }
+  .dc-illus::after{
+    content:"";position:absolute;bottom:-8px;left:-20px;right:-20px;height:44px;
+    background:radial-gradient(ellipse at 30% 30%,rgba(60,45,100,.8),transparent 65%),
+               radial-gradient(ellipse at 70% 40%,rgba(80,60,130,.65),transparent 65%);
+    filter:blur(3px);
+  }
+  /* mini star inside */
+  .dc-star{
+    position:absolute;left:26px;top:26px;width:4px;height:4px;background:var(--silver);border-radius:50%;
+    box-shadow:22px 12px 0 -1px var(--silver), 58px 34px 0 -1px var(--moon-soft), 12px 44px 0 -1px var(--lavender);
+  }
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{
+    font-size:11px;font-weight:600;letter-spacing:.4px;
+    padding:5px 10px;border-radius:999px;
+    background:rgba(183,168,217,.14);color:var(--lavender);
+    border:1px solid rgba(183,168,217,.22);
+  }
+  .chip.moon{background:rgba(235,208,122,.14);color:var(--moon);border-color:rgba(235,208,122,.28);}
+
+  /* floating side cards */
+  .float-card{
+    position:absolute;
+    background:linear-gradient(160deg,var(--card-2),var(--midnight-2));
+    border-radius:16px;padding:14px 16px;
+    box-shadow:0 18px 40px rgba(0,0,0,.55);
+    border:1px solid var(--line);
+    z-index:3;
+  }
+  .float-card.sym{
+    left:-24px;top:60px;width:150px;transform:rotate(-6deg);
+    text-align:center;
+  }
+  .float-card.sym .glyph{
+    width:56px;height:56px;margin:2px auto 10px;position:relative;
+  }
+  /* key glyph */
+  .key-ic{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:20px;}
+  .key-ic::before{
+    content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;
+    border:3px solid var(--moon);
+  }
+  .key-ic::after{
+    content:"";position:absolute;left:18px;top:8px;width:24px;height:4px;background:var(--moon);border-radius:2px;
+    box-shadow:16px 4px 0 -1px var(--moon),22px 4px 0 -1px var(--moon);
+  }
+  .float-card.sym .s-name{
+    font-size:12px;letter-spacing:2.2px;color:var(--moon);text-transform:uppercase;font-weight:700;
+  }
+  .float-card.sym .s-mean{
+    font-size:11px;color:var(--silver-dim);margin-top:4px;line-height:1.4;font-style:italic;
+  }
+
+  .float-card.insight{
+    right:-30px;bottom:60px;width:200px;transform:rotate(5deg);
+    background:linear-gradient(160deg,rgba(235,208,122,.18),rgba(60,45,100,.6));
+    border-color:rgba(235,208,122,.32);
+  }
+  .float-card.insight .lbl{
+    font-size:10px;letter-spacing:2.2px;color:var(--moon);text-transform:uppercase;font-weight:700;
+  }
+  .float-card.insight .tx{
+    font-size:13px;color:var(--silver);margin-top:6px;line-height:1.5;
+  }
+  .float-card.insight .tx b{color:var(--moon-soft);font-weight:700;}
+
+  @media(max-width:920px){
+    .float-card.sym{left:0;top:20px;}
+    .float-card.insight{right:0;bottom:10px;}
+  }
+  @media(max-width:480px){
+    .float-card.sym,.float-card.insight{display:none;}
+    .stage{min-height:440px;}
+  }
+
+  /* ============ SECTION SHARED ============ */
+  section{padding:90px 0;position:relative;}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11px;letter-spacing:3.6px;color:var(--moon);
+    background:rgba(235,208,122,.08);padding:7px 14px;border-radius:999px;font-weight:700;
+    text-transform:uppercase;margin-bottom:16px;
+    border:1px solid rgba(235,208,122,.22);
+  }
+  h2{
+    font-size:clamp(28px,4.6vw,44px);line-height:1.12;letter-spacing:-.5px;color:var(--silver);
+    margin-bottom:16px;font-weight:500;max-width:700px;
+    font-family:"Cochin","Didot",Georgia,serif;
+  }
+  h2 em{font-style:italic;color:var(--moon);font-weight:500;}
+  .section-lead{color:var(--lavender);font-size:16px;max-width:640px;margin-bottom:46px;}
+
+  /* ============ FEATURES ============ */
+  .features{
+    background:linear-gradient(180deg,var(--violet) 0%,var(--midnight-2) 100%);
+    position:relative;
+  }
+  .features::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background-image:
+      radial-gradient(1px 1px at 40px 60px, rgba(235,208,122,.4), transparent 60%),
+      radial-gradient(1.4px 1.4px at 180px 140px, rgba(214,216,228,.35), transparent 60%),
+      radial-gradient(1px 1px at 320px 40px, rgba(183,168,217,.4), transparent 60%);
+    background-size:360px 260px;
+  }
+  .features .wrap{position:relative;z-index:1;}
+  .feat-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:22px;
+  }
+  @media(max-width:900px){.feat-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.feat-grid{grid-template-columns:1fr;}}
+  .feat{
+    background:linear-gradient(160deg,var(--card) 0%,var(--midnight-2) 100%);
+    border-radius:20px;padding:28px 24px;
+    border:1px solid var(--line);
+    position:relative;overflow:hidden;
+    transition:transform .18s,border-color .18s,box-shadow .18s;
+  }
+  .feat:hover{transform:translateY(-4px);border-color:var(--line-2);box-shadow:0 18px 34px rgba(0,0,0,.4);}
+  /* corner moon glow */
+  .feat::after{
+    content:"";position:absolute;right:-30px;top:-30px;width:80px;height:80px;border-radius:50%;
+    background:radial-gradient(circle,rgba(235,208,122,.18),transparent 70%);
+  }
+  .feat .ficon{
+    width:56px;height:56px;border-radius:16px;
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:18px;position:relative;z-index:1;
+    background:rgba(235,208,122,.08);border:1px solid rgba(235,208,122,.2);
+  }
+  /* CSS-only icons */
+  .ic-pen{
+    width:6px;height:34px;background:var(--moon);border-radius:2px;
+    position:relative;transform:rotate(-32deg);
+  }
+  .ic-pen::before{
+    content:"";position:absolute;left:-2px;top:-8px;width:0;height:0;
+    border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid var(--moon);
+  }
+  .ic-pen::after{
+    content:"";position:absolute;left:1px;top:6px;width:4px;height:22px;background:rgba(26,20,53,.35);border-radius:2px;
+  }
+  .ic-deck{
+    width:32px;height:22px;background:var(--lavender);border-radius:4px;position:relative;transform:rotate(-6deg);
+    box-shadow:6px 6px 0 -1px var(--peri),12px 12px 0 -1px var(--peri-dim);
+  }
+  .ic-key{
+    width:32px;height:16px;position:relative;
+  }
+  .ic-key::before{
+    content:"";position:absolute;left:0;top:-2px;width:20px;height:20px;border-radius:50%;
+    border:3px solid var(--moon);
+  }
+  .ic-key::after{
+    content:"";position:absolute;left:18px;top:6px;width:16px;height:4px;background:var(--moon);border-radius:2px;
+    box-shadow:8px 4px 0 -1px var(--moon);
+  }
+  .ic-chart{
+    width:34px;height:24px;position:relative;
+  }
+  .ic-chart::before{
+    content:"";position:absolute;left:0;bottom:0;width:6px;height:12px;background:var(--peri);border-radius:2px;
+    box-shadow:10px -6px 0 0 var(--lavender),20px -2px 0 0 var(--moon),30px -10px 0 0 var(--moon-soft);
+  }
+  .ic-cloud-off{
+    width:34px;height:20px;position:relative;
+  }
+  .ic-cloud-off::before{
+    content:"";position:absolute;inset:0;background:var(--lavender);border-radius:14px 14px 8px 8px;
+  }
+  .ic-cloud-off::after{
+    content:"";position:absolute;left:-2px;top:2px;width:38px;height:2px;background:var(--moon);border-radius:2px;
+    transform:rotate(26deg);box-shadow:0 1px 0 0 rgba(26,20,53,.4);
+  }
+  .ic-lock{
+    width:24px;height:20px;background:var(--moon);border-radius:4px;position:relative;
+  }
+  .ic-lock::before{
+    content:"";position:absolute;left:6px;top:-10px;width:12px;height:14px;
+    border:3px solid var(--moon);border-bottom:none;border-radius:8px 8px 0 0;
+  }
+  .ic-lock::after{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:4px;height:6px;
+    background:var(--midnight);border-radius:2px;
+  }
+  .feat h3{
+    font-size:19px;color:var(--moon-soft);margin-bottom:8px;font-weight:600;
+    font-family:"Cochin",Georgia,serif;letter-spacing:.2px;
+  }
+  .feat p{font-size:14px;color:var(--silver-dim);line-height:1.6;}
+
+  /* ============ SYMBOLS ============ */
+  .symbols{
+    background:linear-gradient(180deg,var(--midnight-2) 0%,var(--violet) 100%);
+    overflow:hidden;
+  }
+  .sym-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:20px;
+  }
+  @media(max-width:900px){.sym-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.sym-grid{grid-template-columns:1fr;}}
+  .tcard{
+    position:relative;
+    background:linear-gradient(160deg,var(--card) 0%,var(--midnight) 100%);
+    border-radius:18px;padding:26px 22px 24px;
+    border:1.5px solid rgba(235,208,122,.22);
+    min-height:280px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(235,208,122,.04);
+    transition:transform .2s;
+  }
+  .tcard:hover{transform:translateY(-6px) rotate(-1deg);}
+  /* ornamental corner */
+  .tcard::before,.tcard::after{
+    content:"";position:absolute;width:22px;height:22px;
+    border:1.5px solid var(--moon);opacity:.5;
+  }
+  .tcard::before{top:8px;left:8px;border-right:none;border-bottom:none;}
+  .tcard::after{bottom:8px;right:8px;border-left:none;border-top:none;}
+
+  .tcard .glyph-box{
+    width:100px;height:100px;margin:14px 0 18px;position:relative;
+    display:flex;align-items:center;justify-content:center;
+  }
+  /* water: three wavy lines */
+  .g-water{width:70px;height:60px;position:relative;}
+  .g-water::before{
+    content:"";position:absolute;left:0;top:10px;width:70px;height:14px;
+    border-top:3px solid var(--lavender);border-radius:60% 60% 0 0 / 100% 100% 0 0;
+  }
+  .g-water::after{
+    content:"";position:absolute;left:0;bottom:12px;width:70px;height:14px;
+    border-top:3px solid var(--moon);border-radius:60% 60% 0 0 / 100% 100% 0 0;
+    box-shadow:0 -14px 0 -3px var(--moon-soft),inset 0 0 0 0 transparent;
+  }
+  .g-water span{
+    position:absolute;left:0;top:32px;width:70px;height:14px;
+    border-top:3px solid var(--peri);border-radius:60% 60% 0 0 / 100% 100% 0 0;
+  }
+
+  /* door: arched rectangle */
+  .g-door{width:56px;height:80px;position:relative;
+    background:linear-gradient(180deg,var(--lavender),var(--peri));
+    border-radius:28px 28px 4px 4px;
+  }
+  .g-door::before{
+    content:"";position:absolute;inset:6px;
+    border:2px solid var(--moon);border-radius:24px 24px 2px 2px;opacity:.7;
+  }
+  .g-door::after{
+    content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;background:var(--moon);border-radius:50%;
+    box-shadow:0 0 8px rgba(235,208,122,.7);
+  }
+
+  /* mirror: oval frame */
+  .g-mirror{width:56px;height:76px;position:relative;
+    background:linear-gradient(180deg,rgba(214,216,228,.65),rgba(183,168,217,.35));
+    border-radius:50%;
+    border:3px solid var(--moon);
+    box-shadow:0 0 20px rgba(235,208,122,.28),inset 4px 6px 12px rgba(255,255,255,.28);
+  }
+  .g-mirror::before{
+    content:"";position:absolute;left:22px;top:14px;width:12px;height:20px;background:rgba(255,255,255,.35);
+    border-radius:50%;transform:rotate(-14deg);filter:blur(1px);
+  }
+
+  /* ladder */
+  .g-ladder{width:44px;height:80px;position:relative;}
+  .g-ladder::before,.g-ladder::after{
+    content:"";position:absolute;top:0;bottom:0;width:5px;background:var(--moon);border-radius:2px;
+  }
+  .g-ladder::before{left:4px;}
+  .g-ladder::after{right:4px;}
+  .g-ladder span{
+    position:absolute;left:4px;right:4px;top:12px;height:4px;background:var(--moon-soft);border-radius:2px;
+    box-shadow:0 18px 0 0 var(--moon-soft),0 36px 0 0 var(--moon-soft),0 54px 0 0 var(--moon-soft);
+  }
+
+  .tcard .num{
+    position:absolute;top:14px;right:18px;font-size:12px;letter-spacing:2px;
+    color:var(--peri);font-family:"Cochin",Georgia,serif;font-style:italic;
+  }
+  .tcard h4{
+    font-size:20px;color:var(--moon-soft);margin-bottom:6px;font-weight:500;
+    font-family:"Cochin","Didot",Georgia,serif;letter-spacing:2.6px;text-transform:uppercase;
+  }
+  .tcard .meaning{
+    font-size:13px;color:var(--lavender);line-height:1.5;font-style:italic;
+  }
+
+  /* ============ TIMELINE ============ */
+  .timeline-sec{
+    background:var(--midnight);
+    position:relative;
+    border-top:1px solid rgba(235,208,122,.08);
+    border-bottom:1px solid rgba(235,208,122,.08);
+  }
+  .timeline-sec .wrap{position:relative;z-index:1;}
+  .timeline{
+    position:relative;margin-top:36px;padding-left:46px;max-width:820px;
+  }
+  .timeline::before{
+    content:"";position:absolute;left:16px;top:12px;bottom:12px;width:2px;
+    background:linear-gradient(180deg,var(--moon) 0%,var(--lavender) 60%,var(--peri) 100%);
+    border-radius:2px;opacity:.65;
+  }
+  .tl-item{
+    position:relative;padding:16px 22px;
+    background:linear-gradient(160deg,var(--card) 0%,var(--midnight-2) 100%);
+    border-radius:14px;margin-bottom:14px;
+    display:flex;gap:16px;align-items:flex-start;
+    border:1px solid var(--line);
+  }
+  .tl-item::before{
+    content:"";position:absolute;left:-37px;top:24px;
+    width:16px;height:16px;border-radius:50%;background:var(--midnight);
+    border:3px solid var(--moon);box-shadow:0 0 12px rgba(235,208,122,.5);
+  }
+  .tl-item.lav::before{border-color:var(--lavender);box-shadow:0 0 10px rgba(183,168,217,.5);}
+  .tl-item.per::before{border-color:var(--peri);box-shadow:0 0 10px rgba(124,111,170,.4);}
+  .tl-item .tl-time{
+    font-size:11px;letter-spacing:2.2px;color:var(--moon);text-transform:uppercase;font-weight:700;
+    min-width:72px;padding-top:2px;
+  }
+  .tl-item .tl-body h5{
+    font-size:15px;color:var(--moon-soft);margin-bottom:4px;font-weight:600;
+    font-family:"Cochin",Georgia,serif;letter-spacing:.2px;
+  }
+  .tl-item .tl-body p{font-size:14px;color:var(--silver-dim);line-height:1.55;}
+  .tl-item .tl-body em{font-style:italic;color:var(--lavender);}
+  @media(max-width:520px){
+    .tl-item{flex-direction:column;gap:4px;}
+    .tl-item .tl-time{min-width:auto;}
+  }
+
+  /* ============ ABOUT ============ */
+  .about{
+    background:linear-gradient(180deg,var(--violet) 0%,var(--midnight) 100%);
+    position:relative;overflow:hidden;
+  }
+  .about::before{
+    content:"";position:absolute;top:-100px;left:-100px;width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle,rgba(183,168,217,.14),transparent 70%);
+    filter:blur(20px);
+  }
+  .about-inner{
+    display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;z-index:1;
+  }
+  @media(max-width:900px){.about-inner{grid-template-columns:1fr;gap:44px;}}
+  .about p{color:var(--lavender);font-size:16px;margin-bottom:14px;max-width:520px;line-height:1.65;}
+  .values{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:28px;
+  }
+  .value{
+    background:rgba(26,20,53,.55);border-radius:14px;padding:16px 18px;
+    border:1px solid var(--line);
+    backdrop-filter:blur(6px);
+  }
+  .value .v-t{font-size:14px;color:var(--moon-soft);font-weight:600;margin-bottom:3px;
+    font-family:"Cochin",Georgia,serif;letter-spacing:.4px;}
+  .value .v-s{font-size:12.5px;color:var(--silver-dim);line-height:1.5;}
+
+  /* right column: stacked mini dream cards */
+  .mini-deck{
+    position:relative;min-height:400px;display:flex;justify-content:center;align-items:center;
+  }
+  .mini-c{
+    position:absolute;width:220px;height:260px;
+    background:linear-gradient(160deg,var(--card) 0%,var(--midnight-2) 100%);
+    border-radius:18px;padding:18px;
+    border:1px solid var(--line-2);
+    box-shadow:0 24px 44px rgba(0,0,0,.55);
+    display:flex;flex-direction:column;
+  }
+  .mini-c .m-head{
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
+  }
+  .mini-c .m-date{font-size:9.5px;letter-spacing:1.8px;color:var(--peri);text-transform:uppercase;font-weight:700;}
+  .mini-c .m-scene{
+    flex:1;border-radius:12px;position:relative;overflow:hidden;
+    background:radial-gradient(ellipse at 30% 30%,rgba(235,208,122,.28),transparent 55%),
+               linear-gradient(160deg,#241a48,#3b2e5a);
+  }
+  .mini-c .m-scene::before{
+    content:"";position:absolute;top:14px;right:16px;width:22px;height:22px;border-radius:50%;
+    background:var(--moon);box-shadow:0 0 14px rgba(235,208,122,.6);
+  }
+  .mini-c .m-title{
+    margin-top:12px;font-size:14px;color:var(--moon-soft);font-family:"Cochin",Georgia,serif;font-weight:500;
+  }
+  .mini-c.a{transform:rotate(-8deg) translate(-70px,-24px);}
+  .mini-c.b{transform:rotate(3deg) translate(0,18px);z-index:2;}
+  .mini-c.c{transform:rotate(9deg) translate(70px,-32px);}
+  .mini-c.a .m-scene::before{box-shadow:inset -6px 0 0 var(--midnight),0 0 12px rgba(235,208,122,.5);background:var(--moon);}
+  .mini-c.c .m-scene::before{box-shadow:inset -10px 0 0 var(--midnight);}
+  @media(max-width:520px){
+    .mini-c{width:170px;height:210px;padding:12px;}
+    .mini-c.a{transform:rotate(-8deg) translate(-40px,-16px);}
+    .mini-c.c{transform:rotate(9deg) translate(40px,-16px);}
+  }
+
+  /* ============ FOOTER ============ */
+  footer{
+    background:var(--midnight);color:var(--silver-dim);padding:56px 0 30px;
+    position:relative;overflow:hidden;
+    border-top:1px solid rgba(235,208,122,.14);
+  }
+  footer::before{
+    content:"";position:absolute;inset:0;opacity:.45;pointer-events:none;
+    background-image:
+      radial-gradient(1.4px 1.4px at 40px 60px, rgba(235,208,122,.35), transparent 60%),
+      radial-gradient(1px 1px at 180px 30px, rgba(214,216,228,.3), transparent 60%),
+      radial-gradient(1.2px 1.2px at 260px 100px, rgba(183,168,217,.35), transparent 60%),
+      radial-gradient(1px 1px at 320px 40px, rgba(235,208,122,.25), transparent 60%);
+    background-size:360px 160px;
+  }
+  /* footer moon */
+  footer::after{
+    content:"";position:absolute;right:-30px;top:20px;width:140px;height:140px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,var(--moon-soft) 0%,var(--moon) 40%,transparent 75%);
+    opacity:.14;filter:blur(3px);
+  }
+  .foot-grid{
+    display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:36px;position:relative;z-index:1;
+    margin-bottom:36px;
+  }
+  @media(max-width:720px){.foot-grid{grid-template-columns:1fr;gap:26px;}}
+  .foot-brand{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .foot-brand .brand-logo{width:44px;height:44px;border-radius:12px;object-fit:cover;
+    border:1px solid rgba(235,208,122,.28);box-shadow:0 0 12px rgba(235,208,122,.18);}
+  .foot-brand .b-name{font-size:20px;font-weight:600;letter-spacing:.5px;
+    font-family:"Cochin","Didot",Georgia,serif;color:var(--moon-soft);}
+  .foot-copy p{color:var(--silver-dim);font-size:14px;max-width:340px;line-height:1.6;}
+  .foot-col h6{
+    font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--moon);margin-bottom:14px;font-weight:700;
+  }
+  .foot-col ul{list-style:none;}
+  .foot-col li{margin-bottom:9px;color:var(--silver-dim);font-size:13.5px;}
+  .foot-bar{
+    position:relative;z-index:1;
+    padding-top:22px;border-top:1px solid rgba(235,208,122,.14);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    font-size:12px;color:var(--peri);letter-spacing:.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============== NAV ============== -->
+<nav>
+  <div class="navbar">
+    <div class="brand">
+      <img src="logo.png" alt="" class="brand-logo">
+      <span>DreamDeck</span>
+    </div>
+    <div class="navlinks">
+      <a href="#new">New</a>
+      <a href="#log">Log</a>
+      <a href="#symbols">Symbols</a>
+      <a href="#insights">Insights</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<header class="hero stars" id="new">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Dream journal</span>
+        <h1><strong>Remember</strong> the shapes of your nights.</h1>
+        <p class="lead">
+          DreamDeck is a quiet place for the things you almost forgot on waking.
+          Capture a dream in a breath. Tag its symbols, name its mood, mark the phase
+          of the moon. Come back later to a deck of nights that finally begin to speak.
+        </p>
+        <div class="cta-row">
+          <a class="cta" href="#log">Open the deck <span class="arrow">&rarr;</span></a>
+          <a class="cta ghost" href="#symbols">Browse symbols</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="k">Dreams logged</div><div class="v">Unlimited</div></div>
+          <div class="stat"><div class="k">Symbols</div><div class="v">30+</div></div>
+          <div class="stat"><div class="k">Ads</div><div class="v">0</div></div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="glow"></div>
+
+        <!-- floating mini symbol card -->
+        <div class="float-card sym">
+          <div class="glyph"><div class="key-ic"></div></div>
+          <div class="s-name">Key</div>
+          <div class="s-mean">Something waiting to be unlocked.</div>
+        </div>
+
+        <!-- floating insight -->
+        <div class="float-card insight">
+          <div class="lbl">Insight</div>
+          <div class="tx">You dreamt about <b>water</b> three times this week.</div>
+        </div>
+
+        <!-- three-card deck -->
+        <div class="deck">
+          <div class="dcard back">
+            <div class="dc-head">
+              <span class="dc-date">Mon &middot; Nov 04</span>
+              <span class="moon-ic crescent"></span>
+            </div>
+            <div class="dc-title">The empty station</div>
+          </div>
+          <div class="dcard mid">
+            <div class="dc-head">
+              <span class="dc-date">Tue &middot; Nov 05</span>
+              <span class="moon-ic"></span>
+            </div>
+            <div class="dc-title">A road under the sea</div>
+          </div>
+          <div class="dcard top">
+            <div class="dc-head">
+              <span class="dc-date">Wed &middot; Nov 06</span>
+              <span class="moon-ic full"></span>
+            </div>
+            <div class="dc-title">The moon in my hand</div>
+            <div class="dc-illus">
+              <div class="dc-star"></div>
+            </div>
+            <div class="dc-snippet">
+              &ldquo;I opened a door under the stairs and the whole ocean was behind it. Calm. Warm.&rdquo;
+            </div>
+            <div class="chips">
+              <span class="chip moon">Water</span>
+              <span class="chip">Door</span>
+              <span class="chip">Calm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============== FEATURES ============== -->
+<section class="features">
+  <div class="wrap">
+    <span class="kicker">The whole app</span>
+    <h2>Six quiet tools, and every helper you'd want <em>before coffee</em>.</h2>
+    <p class="section-lead">
+      DreamDeck is small on purpose. Each module does one thing well, saves it to your phone,
+      and gets out of the way before the dream slips.
+    </p>
+
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="ficon"><div class="ic-pen"></div></div>
+        <h3>Quick capture</h3>
+        <p>One tap opens a soft text field. Type in the dark, add tags later. Nothing to lose while you're still remembering.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-deck"></div></div>
+        <h3>Card deck log</h3>
+        <p>Swipe through your past nights like a deck of tarot cards. Each entry a moon phase, a title, a snippet, its symbols.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-key"></div></div>
+        <h3>Symbol dictionary</h3>
+        <p>Thirty curated symbols &mdash; water, doors, mirrors, keys &mdash; with quiet, thoughtful readings. No horoscope fluff.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-chart"></div></div>
+        <h3>Insights &amp; themes</h3>
+        <p>A recurring-symbols chart, a mood donut, and a gentle streak. Notice the shape of your weeks without effort.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-cloud-off"></div></div>
+        <h3>Offline forever</h3>
+        <p>Nothing calls home. Your dreams live on your device, quietly, waiting for the next morning.</p>
+      </div>
+      <div class="feat">
+        <div class="ficon"><div class="ic-lock"></div></div>
+        <h3>No accounts</h3>
+        <p>No sign-in. No email. No forgotten password. Open the app; it remembers what you told it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SYMBOLS ============== -->
+<section class="symbols" id="symbols">
+  <div class="wrap">
+    <span class="kicker">From the dictionary</span>
+    <h2>Four symbols <em>that keep showing up</em>.</h2>
+    <p class="section-lead">
+      Every entry in the deck can be tagged with a symbol. The dictionary explains what dreamers
+      and old traditions have often read into them &mdash; softly, not prescriptively.
+    </p>
+
+    <div class="sym-grid">
+      <div class="tcard">
+        <span class="num">I</span>
+        <div class="glyph-box"><div class="g-water"><span></span></div></div>
+        <h4>Water</h4>
+        <p class="meaning">Feeling &mdash; calm or overwhelming, mirror-still or moving through you.</p>
+      </div>
+      <div class="tcard">
+        <span class="num">II</span>
+        <div class="glyph-box"><div class="g-door"></div></div>
+        <h4>Door</h4>
+        <p class="meaning">A choice, a transition, a passage between one part of yourself and the next.</p>
+      </div>
+      <div class="tcard">
+        <span class="num">III</span>
+        <div class="glyph-box"><div class="g-mirror"></div></div>
+        <h4>Mirror</h4>
+        <p class="meaning">The self looking at itself &mdash; who you are becoming, who you were.</p>
+      </div>
+      <div class="tcard">
+        <span class="num">IV</span>
+        <div class="glyph-box"><div class="g-ladder"><span></span></div></div>
+        <h4>Ladder</h4>
+        <p class="meaning">Ascent, effort, the slow climb toward something just above the ceiling.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== TIMELINE ============== -->
+<section class="timeline-sec stars" id="log">
+  <div class="wrap">
+    <span class="kicker">A morning after</span>
+    <h2>What using DreamDeck actually <em>looks like</em>.</h2>
+    <p class="section-lead">
+      Five slow minutes between the alarm and the shower &mdash; enough to keep tonight's dream from disappearing.
+    </p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-time">06:12</div>
+        <div class="tl-body">
+          <h5>The alarm &middot; still half in it</h5>
+          <p>Eyes closed. There was a corridor, a warm light, someone I hadn't seen in years. Don't move yet.</p>
+        </div>
+      </div>
+      <div class="tl-item lav">
+        <div class="tl-time">06:14</div>
+        <div class="tl-body">
+          <h5>Open the app &middot; quick capture</h5>
+          <p>One tap on the moon icon. Type into a soft, dim text field: <em>&ldquo;corridor, old warm light, an old friend, the sea somewhere behind a door.&rdquo;</em></p>
+        </div>
+      </div>
+      <div class="tl-item per">
+        <div class="tl-time">06:16</div>
+        <div class="tl-body">
+          <h5>Tag the symbols</h5>
+          <p>Chips at the bottom: <em>door</em>, <em>water</em>, <em>reunion</em>. Mood: calm-tender. Moon phase auto-fills &mdash; waning gibbous.</p>
+        </div>
+      </div>
+      <div class="tl-item lav">
+        <div class="tl-time">06:18</div>
+        <div class="tl-body">
+          <h5>Card added to the deck</h5>
+          <p>A new card slides onto the top of the deck. Title auto-suggested: <em>&ldquo;A door to the sea.&rdquo;</em> Edit later, or don't.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">08:40</div>
+        <div class="tl-body">
+          <h5>Insights &middot; over coffee</h5>
+          <p>Three water dreams this week. Doors twice. Streak: 11 nights. A small, quiet pattern &mdash; nothing to fix, just to notice.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== ABOUT ============== -->
+<section class="about" id="insights">
+  <div class="wrap">
+    <div class="about-inner">
+      <div>
+        <span class="kicker">Manifesto</span>
+        <h2>Dreams are quiet things. The app for them should be too.</h2>
+        <p>
+          DreamDeck started as a spiral notebook on a bedside table, and stayed close to that.
+          We wanted a place to write down what the night left behind &mdash; without ads following us
+          into the morning, and without an account to sign into just to keep a dream.
+        </p>
+        <p>
+          So we built one. It works offline. It saves to your phone. It doesn't sell anything and it
+          never will. Come back a year from now and every card will still be in the deck, waiting patiently
+          on the shelf like an old dream journal.
+        </p>
+
+        <div class="values">
+          <div class="value">
+            <div class="v-t">Offline-first</div>
+            <div class="v-s">Every module works without a signal.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">No ads, ever</div>
+            <div class="v-s">Not now, not later, not for a &ldquo;free tier&rdquo;.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">No accounts</div>
+            <div class="v-s">Nothing to sign up for. Nothing to lose.</div>
+          </div>
+          <div class="value">
+            <div class="v-t">Private by design</div>
+            <div class="v-s">Your dreams never leave the phone.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-deck">
+        <div class="mini-c a">
+          <div class="m-head">
+            <span class="m-date">Oct 12</span>
+            <span class="moon-ic full"></span>
+          </div>
+          <div class="m-scene"></div>
+          <div class="m-title">The empty station</div>
+        </div>
+        <div class="mini-c b">
+          <div class="m-head">
+            <span class="m-date">Oct 18</span>
+            <span class="moon-ic crescent"></span>
+          </div>
+          <div class="m-scene"></div>
+          <div class="m-title">A road under the sea</div>
+        </div>
+        <div class="mini-c c">
+          <div class="m-head">
+            <span class="m-date">Oct 24</span>
+            <span class="moon-ic"></span>
+          </div>
+          <div class="m-scene"></div>
+          <div class="m-title">The moon in my hand</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== FOOTER ============== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-copy">
+        <div class="foot-brand">
+          <img src="logo.png" alt="" class="brand-logo">
+          <div class="b-name">DreamDeck</div>
+        </div>
+        <p>A dream journal for quiet mornings. Made carefully for the people who wake up already forgetting.</p>
+      </div>
+      <div class="foot-col">
+        <h6>The app</h6>
+        <ul>
+          <li>New dream</li>
+          <li>Card deck log</li>
+          <li>Symbol dictionary</li>
+          <li>Insights &amp; themes</li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h6>Values</h6>
+        <ul>
+          <li>Offline-first</li>
+          <li>No accounts</li>
+          <li>No ads</li>
+          <li>Private by design</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bar">
+      <div>&copy; DreamDeck. Kept quietly by the bed.</div>
+      <div>Made for slow mornings.</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
